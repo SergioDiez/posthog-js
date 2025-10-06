@@ -476,6 +476,9 @@ importers:
       '@posthog/core':
         specifier: workspace:*
         version: link:../core
+      posthog-js:
+        specifier: workspace:*
+        version: link:../browser
       posthog-node:
         specifier: workspace:*
         version: link:../node

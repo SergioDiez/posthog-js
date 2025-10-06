@@ -1,10 +1,19 @@
 import { defineNuxtModule, addPlugin, createResolver, addServerPlugin } from '@nuxt/kit'
 import { execSync } from 'node:child_process'
+import type { PostHogConfig } from 'posthog-js'
+import type { PostHogOptions } from 'posthog-node'
 
 export interface ModuleOptions {
   host: string
   publicApiKey: string
-  exceptionAutoCaptureEnabled: boolean
+  nuxt: {
+    exceptionAutoCaptureEnabled?: boolean
+    configOverride?: Partial<PostHogConfig>
+  }
+  nitro: {
+    exceptionAutoCaptureEnabled?: boolean
+    configOverride?: PostHogOptions
+  }
   sourceMaps:
     | {
         enabled: false
@@ -24,7 +33,7 @@ export interface ModuleOptions {
 
 export default defineNuxtModule<ModuleOptions>({
   meta: {
-    name: '@ablaszkiewicz/posthog-nuxt',
+    name: '@posthog/nuxt',
     configKey: 'posthog',
     compatibility: {
       nuxt: '>=3.7.0',
@@ -32,18 +41,36 @@ export default defineNuxtModule<ModuleOptions>({
   },
   defaults: () => ({
     host: 'https://us.i.posthog.com',
-    exceptionAutoCaptureEnabled: false,
+    nuxt: {
+      exceptionAutoCaptureEnabled: false,
+      configOverride: {},
+    },
+    nitro: {
+      exceptionAutoCaptureEnabled: false,
+      configOverride: {},
+    },
   }),
   setup(options, nuxt) {
     const resolver = createResolver(import.meta.url)
     addPlugin(resolver.resolve('./runtime/plugin'))
     addServerPlugin(resolver.resolve('./runtime/server-plugin'))
 
+    // general
     nuxt.options.runtimeConfig.public.posthogPublicKey =
       nuxt.options.runtimeConfig.public.posthogPublicKey || options.publicApiKey
     nuxt.options.runtimeConfig.public.posthogHost = nuxt.options.runtimeConfig.public.posthogHost || options.host
-    nuxt.options.runtimeConfig.public.exceptionAutoCaptureEnabled =
-      nuxt.options.runtimeConfig.public.exceptionAutoCaptureEnabled || options.exceptionAutoCaptureEnabled
+
+    // nuxt specific
+    nuxt.options.runtimeConfig.public.nuxtExceptionAutoCaptureEnabled =
+      nuxt.options.runtimeConfig.public.nuxtExceptionAutoCaptureEnabled || options.nuxt.exceptionAutoCaptureEnabled
+    nuxt.options.runtimeConfig.public.nuxtPosthogClientConfigOverride =
+      nuxt.options.runtimeConfig.public.nuxtPosthogClientConfigOverride || options.nuxt.configOverride
+
+    // nitro specific
+    nuxt.options.runtimeConfig.public.nitroExceptionAutoCaptureEnabled =
+      nuxt.options.runtimeConfig.public.nitroExceptionAutoCaptureEnabled || options.nitro.exceptionAutoCaptureEnabled
+    nuxt.options.runtimeConfig.public.nitroPosthogClientConfigOverride =
+      nuxt.options.runtimeConfig.public.nitroPosthogClientConfigOverride || options.nitro.configOverride
 
     if (!options.sourceMaps.enabled) {
       return

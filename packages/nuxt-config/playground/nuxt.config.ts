@@ -5,7 +5,12 @@ export default defineNuxtConfig({
   posthog: {
     host: 'http://localhost:8010',
     publicApiKey: 'phc_VXlGk6yOu3agIn0h7lTmSOECAGWCtJonUJDAN4CexlJ',
-    exceptionAutoCaptureEnabled: true,
+    nuxt: {
+      exceptionAutoCaptureEnabled: true,
+    },
+    nitro: {
+      exceptionAutoCaptureEnabled: true,
+    },
     sourceMaps: {
       enabled: true,
       version: 'V1',
