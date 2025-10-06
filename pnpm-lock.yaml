@@ -473,6 +473,9 @@ importers:
       '@posthog/cli':
         specifier: ^0.4.7
         version: 0.4.7
+      '@posthog/core':
+        specifier: workspace:*
+        version: link:../core
       posthog-node:
         specifier: workspace:*
         version: link:../node
