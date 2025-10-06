@@ -1,4 +1,4 @@
-import { defineNuxtModule, addPlugin, createResolver } from '@nuxt/kit'
+import { defineNuxtModule, addPlugin, createResolver, addServerPlugin } from '@nuxt/kit'
 import { execSync } from 'node:child_process'
 
 export interface ModuleOptions {
@@ -37,6 +37,7 @@ export default defineNuxtModule<ModuleOptions>({
   setup(options, nuxt) {
     const resolver = createResolver(import.meta.url)
     addPlugin(resolver.resolve('./runtime/plugin'))
+    addServerPlugin(resolver.resolve('./runtime/server-plugin'))
 
     nuxt.options.runtimeConfig.public.posthogPublicKey =
       nuxt.options.runtimeConfig.public.posthogPublicKey || options.publicApiKey
@@ -65,7 +66,11 @@ export default defineNuxtModule<ModuleOptions>({
         .filter(Boolean)
         .join(' ')
 
-      execSync(publicUploadCmd)
+      try {
+        execSync(publicUploadCmd)
+      } catch (error) {
+        console.error('PostHog sourcemap upload failed:', error)
+      }
 
       const serverUploadCmd = [
         `POSTHOG_CLI_ENV_ID=${options.sourceMaps.envId}`,
@@ -77,7 +82,11 @@ export default defineNuxtModule<ModuleOptions>({
         .filter(Boolean)
         .join(' ')
 
-      execSync(serverUploadCmd)
+      try {
+        execSync(serverUploadCmd)
+      } catch (error) {
+        console.error('PostHog sourcemap upload failed:', error)
+      }
     })
   },
 })

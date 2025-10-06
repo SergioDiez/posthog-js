@@ -1,6 +1,6 @@
 {
   "name": "@ablaszkiewicz/posthog-nuxt",
-  "version": "1.1.0",
+  "version": "0.0.1",
   "description": "Nuxt module for Posthog 🦔",
   "repository": {
     "type": "git",
@@ -28,7 +28,7 @@
   ],
   "scripts": {
     "prepare": "nuxt prepare",
-    "prepack": "nuxt-module-build build",
+    "build": "nuxt-module-build build",
     "package": "pnpm pack --out $PACKAGE_DEST/%s.tgz"
   },
   "dependencies": {
