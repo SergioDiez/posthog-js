@@ -52,8 +52,8 @@ export default defineNuxtModule<ModuleOptions>({
   }),
   setup(options, nuxt) {
     const resolver = createResolver(import.meta.url)
-    addPlugin(resolver.resolve('./runtime/plugin'))
-    addServerPlugin(resolver.resolve('./runtime/server-plugin'))
+    addPlugin(resolver.resolve('./runtime/vue-plugin'))
+    addServerPlugin(resolver.resolve('./runtime/nitro-plugin'))
 
     // general
     nuxt.options.runtimeConfig.public.posthogPublicKey =
